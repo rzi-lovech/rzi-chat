@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<title>RZI Chat Assistant</title>
+<style>
+body { font-family: Arial; margin: 0; padding: 10px; }
+#chat-window {
+  height: 350px;
+  overflow-y: auto;
+  border: 1px solid #ccc;
+  padding: 10px;
+  margin-bottom: 10px;
+}
+#chat-input { width: 100%; padding: 8px; }
+button { padding: 8px 12px; margin-top: 5px; }
+.msg-user { color: #003366; margin-bottom: 5px; }
+.msg-bot { color: #006600; margin-bottom: 5px; }
+</style>
+</head>
+<body>
+
+<h3>Помощник на РЗИ – Ловеч</h3>
+
+<div id="chat-window"></div>
+
+<input id="chat-input" type="text" placeholder="Попитайте нещо...">
+<button onclick="sendQuestion()">Питай</button>
+
+<script>
+const faq = [
+  { q: ["работно време"], a: "Работно време: понеделник–петък, 8:30–17:00." },
+  { q: ["телефон"], a: "Телефон за контакт: 068/601 223." },
+  { q: ["жалба"], a: "Жалби се подават в деловодството или по имейл: rzi@lovech.bg." },
+  { q: ["имунизации"], a: "Информация за имунизации: отдел 'Профилактика на болестите'." }
+];
+
+function addMessage(sender, text) {
+  const win = document.getElementById('chat-window');
+  const div = document.createElement('div');
+  div.className = sender === "Вие" ? "msg-user" : "msg-bot";
+  div.textContent = sender + ": " + text;
+  win.appendChild(div);
+  win.scrollTop = win.scrollHeight;
+}
+
+function findAnswer(text) {
+  const t = text.toLowerCase();
+  for (const item of faq) {
+    for (const key of item.q) {
+      if (t.includes(key)) return item.a;
+    }
+  }
+  return null;
+}
+
+function sendQuestion() {
+  const input = document.getElementById('chat-input');
+  const q = input.value.trim();
+  if (!q) return;
+
+  addMessage("Вие", q);
+
+  const ans = findAnswer(q);
+  if (ans) {
+    addMessage("Помощник", ans);
+  } else {
+    addMessage("Помощник", "Не съм сигурен. Можете да изпратите въпроса си към РЗИ.");
+    showEmailForm(q);
+  }
+
+  input.value = "";
+}
+
+function showEmailForm(question) {
+  const win = document.getElementById('chat-window');
+  const form = document.createElement('form');
+  form.innerHTML = `
+    <input type="email" name="email" placeholder="Вашият имейл" required style="width:100%; padding:8px; margin-top:5px;">
+    <input type="hidden" name="question" value="${question}">
+    <button type="submit" style="padding:8px 12px; margin-top:5px;">Изпрати</button>
+  `;
+  form.action = "https://formspree.io/f/YOUR-FORM-ID";
+  form.method = "POST";
+  win.appendChild(form);
+}
+</script>
+
+</body>
+</html>
+
